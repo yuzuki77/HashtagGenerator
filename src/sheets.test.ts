@@ -1,6 +1,27 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { normalizeSheetUrl, parseCsv } from "./sheets.ts";
+import { normalizeSheetUrl, parseCsv, parseSheetHashtags } from "./sheets.ts";
+
+test("parses every hashtag column and deduplicates values", () => {
+  assert.deepEqual(
+    parseSheetHashtags([
+      ["해시태그1", "해시태그2"],
+      ["#응원", "#함께"],
+      ["#응원", "#오늘"],
+    ]),
+    ["#응원", "#함께", "#오늘"],
+  );
+});
+
+test("parses hashtags from the first row when columns have no header", () => {
+  assert.deepEqual(
+    parseSheetHashtags([
+      ["#응원", "#함께"],
+      ["#오늘", "#기대"],
+    ]),
+    ["#응원", "#함께", "#오늘", "#기대"],
+  );
+});
 
 test("parses quoted commas and escaped quotes from a Google Sheets CSV", () => {
   const phrases = parseCsv(

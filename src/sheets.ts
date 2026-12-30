@@ -36,6 +36,57 @@ function parseCsvRows(csv: string): string[][] {
   return rows;
 }
 
+export async function fetchSheetRows(csvUrl: string): Promise<string[][]> {
+  const response = await fetch(normalizeSheetUrl(csvUrl));
+  if (!response.ok) {
+    throw new Error(`시트를 불러오지 못했어요 (HTTP ${response.status}).`);
+  }
+
+  return parseCsvRows((await response.text()).replace(/^\uFEFF/, ""));
+}
+
+export function parseSheetTexts(rows: string[][]): string[] {
+  if (rows.length === 0) return [];
+
+  const headers = rows[0].map((header) => header.toLocaleLowerCase().trim());
+  const textIndex = headers.findIndex((header) =>
+    ["text", "phrase", "message", "문구", "가사", "내용"].includes(header),
+  );
+  const hashtagIndex = headers.findIndex((header) =>
+    ["hashtag", "tag", "해시태그", "태그"].includes(header),
+  );
+  const index = textIndex >= 0 ? textIndex : hashtagIndex >= 0 ? hashtagIndex : 0;
+
+  return rows
+    .slice(1)
+    .map((row) => (row[index] ?? "").trim())
+    .filter(Boolean);
+}
+
+export function parseSheetHashtags(rows: string[][]): string[] {
+  if (rows.length === 0) return [];
+
+  const headers = rows[0].map((header) => header.toLocaleLowerCase().trim());
+  const hashtagIndexes = headers
+    .map((header, index) =>
+      ["hashtag", "tag", "해시태그", "태그"].some((name) => header.includes(name))
+        ? index
+        : -1,
+    )
+    .filter((index) => index >= 0);
+
+  const rowsToParse = hashtagIndexes.length > 0
+    ? rows.slice(1).flatMap((row) => hashtagIndexes.map((index) => row[index]))
+    : rows.flatMap((row) => row);
+
+  const values = rowsToParse
+    .flatMap((value) => (value ?? "").split(/[,\n\r]+/))
+    .map((value) => value.trim())
+    .filter(Boolean);
+
+  return [...new Set(values)];
+}
+
 export function parseCsv(csv: string): CampaignPhrase[] {
   const rows = parseCsvRows(csv.replace(/^\uFEFF/, ""));
 
@@ -92,7 +143,11 @@ export function normalizeSheetUrl(input: string): string {
   if (url.hostname !== "docs.google.com") return input;
 
   if (url.pathname.endsWith("/pub") || url.searchParams.has("output")) {
-    return input;
+    if (url.searchParams.has("gid")) return input;
+    url.searchParams.set("gid", "0");
+    url.searchParams.set("single", "true");
+    url.searchParams.set("output", "csv");
+    return url.toString();
   }
 
   const match = url.pathname.match(/\/spreadsheets\/d\/([^/]+)/);
@@ -103,10 +158,6 @@ export function normalizeSheetUrl(input: string): string {
 }
 
 export async function fetchPhrases(csvUrl: string): Promise<CampaignPhrase[]> {
-  const response = await fetch(normalizeSheetUrl(csvUrl));
-  if (!response.ok) {
-    throw new Error(`시트를 불러오지 못했어요 (HTTP ${response.status}).`);
-  }
-
-  return parseCsv(await response.text());
+  const rows = await fetchSheetRows(csvUrl);
+  return parseCsv(rows.map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(",")).join("\n"));
 }

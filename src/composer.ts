@@ -26,3 +26,7 @@ export function createXIntentUrl(text: string): string {
   url.searchParams.set("text", text);
   return url.toString();
 }
+
+export function createXMobileUrl(text: string): string {
+  return `twitter://post?message=${encodeURIComponent(text)}`;
+}
