@@ -3,7 +3,8 @@ import { createXIntentUrl, createXMobileUrl } from "./composer";
 import { fetchSheetRows, parseSheetHashtags, parseSheetTexts } from "./sheets";
 import "./style.css";
 
-const STORAGE_KEY = "hashtag-post-composer.sheet-url";
+const STORAGE_KEY = "hashtag-generator.sheet-url";
+const LEGACY_STORAGE_KEY = "hashtag-post-composer.sheet-url";
 const DEFAULT_SHEET_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYlAxXzb7IKx853ApeEpY_2IxKgxAqiLRrl6gAn2SzONS3859ozouTkHtM-fxYa4RLJ8dKJ6vA2tsD/pub?output=csv";
 const SHEET_GIDS = {
@@ -23,9 +24,9 @@ let selectedPhrases: string[] = [];
 root.innerHTML = `
   <main class="shell">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="총공 문구 메이커 홈">
+      <a class="brand" href="#" aria-label="HashtagGenerator 홈">
         <span class="brand-mark" aria-hidden="true">#</span>
-        <span>cheer note</span>
+        <span>HashtagGenerator</span>
       </a>
       <span class="top-note"><span class="status-dot"></span> 함께 마음을 전해요</span>
     </header>
@@ -347,7 +348,8 @@ renderPhrases();
 
 let savedSheetUrl: string | null = null;
 try {
-  savedSheetUrl = localStorage.getItem(STORAGE_KEY);
+  savedSheetUrl =
+    localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
 } catch {
   setStatus("브라우저 저장소를 사용할 수 없어 시트 주소를 저장하지 않아요.", true);
 }
