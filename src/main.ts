@@ -68,16 +68,8 @@ root.innerHTML = `
         </label>
       </fieldset>
 
-      <div id="phrase-section" class="phrase-section" hidden>
-        <div class="phrase-heading">
-          <span class="field-label">선택된 문구</span>
-          <span id="phrase-count" class="muted"></span>
-        </div>
-        <div id="phrase-list" class="phrase-list"></div>
-      </div>
-
       <div class="preview">
-        <p class="preview-label">게시 미리보기</p>
+        <p class="preview-label">미리보기</p>
         <p id="preview-text" class="preview-text"></p>
       </div>
 
@@ -114,10 +106,7 @@ root.innerHTML = `
 
 const hashtagList = root.querySelector<HTMLDivElement>("#hashtag-list")!;
 const hashtagCount = root.querySelector<HTMLSpanElement>("#hashtag-count")!;
-const phraseSection = root.querySelector<HTMLDivElement>("#phrase-section")!;
-const phraseList = root.querySelector<HTMLDivElement>("#phrase-list")!;
 const previewText = root.querySelector<HTMLParagraphElement>("#preview-text")!;
-const phraseCount = root.querySelector<HTMLSpanElement>("#phrase-count")!;
 const statusMessage = root.querySelector<HTMLParagraphElement>("#status-message")!;
 const sheetUrlInput = root.querySelector<HTMLInputElement>("#sheet-url")!;
 const postButton = root.querySelector<HTMLButtonElement>("#post-button")!;
@@ -234,18 +223,6 @@ function updatePreview(): void {
 }
 
 function renderPhrases(): void {
-  const format = getSelectedFormat();
-  phraseSection.hidden = format === "hashtag-only";
-  phraseCount.textContent = `${selectedPhrases.length}개`;
-  phraseList.replaceChildren();
-
-  selectedPhrases.forEach((phraseText) => {
-    const item = document.createElement("p");
-    item.className = "phrase-option";
-    item.textContent = phraseText;
-    phraseList.append(item);
-  });
-
   updateFormatAvailability();
   updatePreview();
 }
